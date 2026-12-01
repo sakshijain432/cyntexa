@@ -1,0 +1,8 @@
+command:
+  - python
+  - app.py
+env:
+  - name: DATABRICKS_CATALOG
+    value: hop
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: 4e4bc8a9e7c020b2

@@ -1,0 +1,602 @@
+{
+  "datasets": [
+    {
+      "name": "r7_orders",
+      "displayName": "R7 Daily Orders (hop.analytics)",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT\n  d.full_date AS placed_date,\n  z.city AS city,\n  f.delivery_class,\n  f.status,\n  f.order_value,\n  f.actual_minutes,\n  f.minutes_past_promise,\n  CASE\n    WHEN f.status = 'delivered'\n      AND f.minutes_past_promise > CASE f.delivery_class WHEN 'instant' THEN 5.0 ELSE 20.0 END\n    THEN 1 ELSE 0\n  END AS is_late\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_date d ON f.placed_date_key = d.date_key\nJOIN hop.analytics.dim_zone z ON f.zone_sk = z.zone_sk",
+        "dimensions": [
+          {
+            "name": "placed_date",
+            "expr": "placed_date"
+          },
+          {
+            "name": "city",
+            "expr": "city"
+          },
+          {
+            "name": "delivery_class",
+            "expr": "delivery_class"
+          },
+          {
+            "name": "status",
+            "expr": "status"
+          }
+        ],
+        "measures": [
+          {
+            "name": "order_count",
+            "expr": "COUNT(1)"
+          },
+          {
+            "name": "delivered_orders",
+            "expr": "COUNT(1) FILTER (WHERE status = 'delivered')"
+          },
+          {
+            "name": "late_orders",
+            "expr": "SUM(is_late)"
+          },
+          {
+            "name": "cancellation_rate",
+            "expr": "CAST(COUNT(1) FILTER (WHERE status = 'cancelled') AS DOUBLE) / COUNT(1)"
+          },
+          {
+            "name": "avg_delivery_minutes",
+            "expr": "AVG(actual_minutes) FILTER (WHERE status = 'delivered')"
+          },
+          {
+            "name": "late_rate",
+            "expr": "CAST(SUM(is_late) AS DOUBLE) / COUNT(1) FILTER (WHERE status = 'delivered')"
+          },
+          {
+            "name": "gmv",
+            "expr": "SUM(order_value) FILTER (WHERE status = 'delivered')"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "c282efe6",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "r7_total_orders",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Orders"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(order_count)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "r7_delivered_orders",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "measure(delivered_orders)",
+                      "expression": "MEASURE(`delivered_orders`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Delivered Orders"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(delivered_orders)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "r7_gmv",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "measure(gmv)",
+                      "expression": "MEASURE(`gmv`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "GMV (Delivered)"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(gmv)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "r7_late_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "measure(late_rate)",
+                      "expression": "MEASURE(`late_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Late Rate"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(late_rate)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "r7_daily_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "placed_date",
+                      "expression": "`placed_date`"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Daily Orders Trend"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "placed_date",
+                  "displayName": "placed_date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(order_count)",
+                  "displayName": "order_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "r7_city_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Orders by City",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "city",
+                  "displayName": "city",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(order_count)",
+                  "displayName": "order_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "city",
+                  "displayName": "city",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "r7_class_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "delivery_class",
+                      "expression": "`delivery_class`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Orders by Delivery Class"
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(order_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "order_count"
+                },
+                "color": {
+                  "fieldName": "delivery_class",
+                  "displayName": "delivery_class",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "r7_filter_class",
+            "queries": [
+              {
+                "name": "dashboards/01f1e8b642c71d548047cab6e3574447/datasets/01f1e8b6f5241038882150cc00d5a59d_delivery_class",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "delivery_class",
+                      "expression": "`delivery_class`"
+                    },
+                    {
+                      "name": "delivery_class_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Delivery Class"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "delivery_class",
+                    "queryName": "dashboards/01f1e8b642c71d548047cab6e3574447/datasets/01f1e8b6f5241038882150cc00d5a59d_delivery_class"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "r7_filter_date",
+            "queries": [
+              {
+                "name": "dashboards/01f1e8b642c71d548047cab6e3574447/datasets/01f1e8b6f5241038882150cc00d5a59d_placed_date",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "placed_date",
+                      "expression": "`placed_date`"
+                    },
+                    {
+                      "name": "placed_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Placed Date"
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "placed_date",
+                    "queryName": "dashboards/01f1e8b642c71d548047cab6e3574447/datasets/01f1e8b6f5241038882150cc00d5a59d_placed_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "r7_filter_city",
+            "queries": [
+              {
+                "name": "dashboards/01f1e8b642c71d548047cab6e3574447/datasets/01f1e8b6f5241038882150cc00d5a59d_city",
+                "query": {
+                  "datasetName": "r7_orders",
+                  "fields": [
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    },
+                    {
+                      "name": "city_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "City"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "city",
+                    "queryName": "dashboards/01f1e8b642c71d548047cab6e3574447/datasets/01f1e8b6f5241038882150cc00d5a59d_city"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#4E9BE0"
+      },
+      "visualizationColors": [
+        "#15AFDD",
+        "#2375A8",
+        "#52A870",
+        "#C85070",
+        "#C89930"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    },
+    "applyModeEnabled": false
+  }
+}

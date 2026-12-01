@@ -1,0 +1,9 @@
+# The HungryHop support chat app (R15). The name is namespaced per developer because
+# app names are workspace-global; the prod target overrides it with a stable name
+# (see the prod target in databricks.yml).
+resources:
+  apps:
+    support_chat:
+      name: hop-support-${workspace.current_user.domain_friendly_name}
+      description: 'HungryHop support chat: plain-code guardrails + the R13 Unity Catalog tools'
+      source_code_path: ../src/support_chat

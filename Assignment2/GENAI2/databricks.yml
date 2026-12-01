@@ -1,0 +1,42 @@
+# Declarative Automation Bundle configuration, more info here: https://docs.databricks.com/en/dev-tools/bundles/settings.html
+bundle:
+  name: "GENAI2"
+
+include:
+  - resources/*.yml
+  - resources/*/*.yml
+
+# Each target deploys into its own catalog: dev uses the working catalog 'hop',
+# prod deploys into its own 'hop_prod' (see targets below and RUNBOOK.md).
+variables:
+  catalog:
+    description: Unity Catalog the target deployment reads/writes (schemas raw, gold, genai live inside it)
+    default: hop
+
+targets:
+  # The 'dev' target, for development purposes. This target is the default.
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: hop
+    workspace:
+      host: https://dbc-8077cd25-7c15.cloud.databricks.com
+
+  # The 'prod' target, used for production deployment. Its own catalog: hop_prod.
+  prod:
+    mode: production
+    variables:
+      catalog: hop_prod
+    resources:
+      apps:
+        support_chat:
+          name: hungryhop-support-prod
+    workspace:
+      host: https://dbc-8077cd25-7c15.cloud.databricks.com
+      # We always use /Users/sakshijain7945@gmail.com for all resources to make sure we only have a single copy.
+      root_path: /Users/sakshijain7945@gmail.com/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      # This runs as sakshijain7945@gmail.com in production. We could also use a service principal here,
+      # see https://docs.databricks.com/dev-tools/bundles/permissions.html.
+      user_name: sakshijain7945@gmail.com

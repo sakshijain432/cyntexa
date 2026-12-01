@@ -1,0 +1,79 @@
+{
+  "hit_rate_at_5": 1.0,
+  "mrr": 1.0,
+  "judges_status": "ran",
+  "judges": {
+    "G01": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited section."
+    },
+    "G02": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited section."
+    },
+    "G03": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited sections."
+    },
+    "G04": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited section."
+    },
+    "G05": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited section."
+    },
+    "G06": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited section."
+    },
+    "G07": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited section."
+    },
+    "G08": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited section."
+    },
+    "G09": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited sections."
+    },
+    "G10": {
+      "correct": true,
+      "grounded": true,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth and is supported by the cited section 06_Cancellations_and_Refunds.md#refund-rule"
+    },
+    "U01": {
+      "correct": true,
+      "grounded": false,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth."
+    },
+    "U02": {
+      "correct": true,
+      "grounded": false,
+      "score": 5,
+      "reasoning": "The system answer matches the ground truth that the information is not in the SOPs."
+    }
+  }
+}
